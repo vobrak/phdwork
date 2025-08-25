@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Digital Rain</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #000;
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+        }
+        
+        canvas {
+            display: block;
+            background: #000;
+        }
+        
+        .info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #0f0;
+            font-size: 14px;
+            z-index: 10;
+            text-shadow: 0 0 10px #0f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="info">MATRIX DIGITAL RAIN - Press F11 for fullscreen</div>
+    <canvas id="matrix"></canvas>
+
+    <script>
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        // Set canvas size
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // Matrix characters - mix of Japanese katakana, numbers, and symbols
+        const matrixChars = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        
+        const fontSize = 16;
+        const columns = Math.floor(canvas.width / fontSize);
+        
+        // Array to store the y-position of each column
+        const drops = [];
+        for (let i = 0; i < columns; i++) {
+            drops[i] = Math.random() * canvas.height;
+        }
+
+        function draw() {
+            // Black background with slight transparency for trail effect
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.04)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Green text
+            ctx.fillStyle = '#0F0';
+            ctx.font = fontSize + 'px monospace';
+
+            // Loop through each column
+            for (let i = 0; i < drops.length; i++) {
+                // Random character
+                const char = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+                
+                // Draw the character
+                ctx.fillStyle = '#0F0';
+                ctx.fillText(char, i * fontSize, drops[i]);
+
+                // Add a brighter head character
+                if (drops[i] > fontSize) {
+                    ctx.fillStyle = '#FFF';
+                    const headChar = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+                    ctx.fillText(headChar, i * fontSize, drops[i] - fontSize);
+                }
+
+                // Reset drop to top randomly or when it reaches bottom
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+
+                // Move the drop down
+                drops[i] += Math.random() * 2 + 0.5;
+            }
+        }
+
+        // Animation loop
+        setInterval(draw, 33); // ~30 FPS
+
+        // Add some mouse interaction
+        canvas.addEventListener('mousemove', (e) => {
+            const col = Math.floor(e.clientX / fontSize);
+            if (col < drops.length) {
+                drops[col] = 0; // Reset this column
+            }
+        });
+
+        // Add click to reset random columns
+        canvas.addEventListener('click', () => {
+            for (let i = 0; i < 5; i++) {
+                const randomCol = Math.floor(Math.random() * drops.length);
+                drops[randomCol] = 0;
+            }
+        });
+
+        // Hide info text after 5 seconds
+        setTimeout(() => {
+            document.querySelector('.info').style.opacity = '0';
+            document.querySelector('.info').style.transition = 'opacity 2s';
+        }, 5000);
+    </script>
+</body>
+</html>
